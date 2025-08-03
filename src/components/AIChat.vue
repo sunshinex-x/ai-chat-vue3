@@ -45,7 +45,8 @@
 
 <script setup>
 import { ref, nextTick } from 'vue'
-import { marked } from 'marked'
+import { Marked } from 'marked'
+import {markedHighlight} from 'marked-highlight';
 import hljs from 'highlight.js'
 import 'highlight.js/styles/atom-one-dark.css'
 import '../assets/markdown.css' // 引入自定义的Markdown样式
@@ -53,15 +54,17 @@ import '../assets/markdown.css' // 引入自定义的Markdown样式
 // 导入mock数据
 import { aiMessages as DEMO_MARKDOWN_LIST } from '../assets/mock.js'
 
-marked.setOptions({
-  langPrefix: 'hljs language-',
-  highlight: function(code, lang) {
-    if (lang && hljs.getLanguage(lang)) {
-      return hljs.highlight(code, { language: lang }).value
-    }
-    return hljs.highlightAuto(code).value
-  }
-})
+const marked = new Marked(
+    markedHighlight({
+      async: false,
+      langPrefix: 'language-',
+      emptyLangClass: 'no-lang',
+      highlight: (code, language) => {
+        // 代码高亮自动识别语言的关键就在这里
+        return hljs.highlightAuto(code, [language]).value;
+      },
+    })
+);
 
 const input = ref('')
 const messages = ref([])
